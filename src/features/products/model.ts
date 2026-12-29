@@ -8,8 +8,11 @@ export type Product = ProductInput & { id: string; status: ProductStatus; update
 
 export type ProductFilter = { q?: string | undefined; status?: ProductStatus | undefined }
 
-/** これを下回ると見直しの対象にする。 */
+/** 粗利率がこれを下回ると、価格の見直しの対象にする。 */
 export const lowMargin = 0.3
+
+/** 在庫がこの数以下になると、補充の対象にする。 */
+export const lowStock = 5
 
 /** 仕入れ値をいまのレートで円に直した粗利率。 */
 export function grossMargin(product: Pick<Product, 'cost' | 'currency' | 'price'>, rates: Rates) {

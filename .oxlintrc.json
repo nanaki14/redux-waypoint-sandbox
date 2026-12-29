@@ -1,12 +1,242 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "react"],
-  "categories": { "correctness": "error" },
+  "plugins": [
+    "typescript",
+    "react"
+  ],
+  "categories": {
+    "correctness": "error"
+  },
   "rules": {
     "react/rules-of-hooks": "error",
-    "typescript/consistent-type-imports": ["error", { "disallowTypeAnnotations": false }],
+    "typescript/consistent-type-imports": [
+      "error",
+      {
+        "disallowTypeAnnotations": false
+      }
+    ],
     "typescript/no-floating-promises": "error",
     "typescript/unbound-method": "off"
   },
-  "ignorePatterns": ["dist/**", "waypoint.d.ts"]
+  "ignorePatterns": [
+    "dist/**",
+    "waypoint.d.ts"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "src/pages/**",
+        "src/server/**",
+        "src/*.ts"
+      ],
+      "rules": {
+        "typescript/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(@|(\\.\\./)+)/?(db)(/|$)",
+                "message": "DB を読み書きするのは features の *.server.ts だけです"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/**"
+      ],
+      "rules": {
+        "typescript/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(@|(\\.\\./)+)/?(pages|server)(/|$)",
+                "message": "上の層は import できません。依存の向きは CLAUDE.md を参照"
+              },
+              {
+                "regex": "^(@|(\\.\\./)+)/?(db)(/|$)",
+                "message": "DB を読み書きするのは features の *.server.ts だけです"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/*/ui/**"
+      ],
+      "rules": {
+        "typescript/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(@|(\\.\\./)+)/?(pages|server)(/|$)",
+                "message": "上の層は import できません。依存の向きは CLAUDE.md を参照"
+              },
+              {
+                "regex": "^(@|(\\.\\./)+)/?(db)(/|$)",
+                "message": "DB を読み書きするのは features の *.server.ts だけです"
+              },
+              {
+                "regex": "\\.server$",
+                "message": "ui と model はブラウザでも動くため、*.server.ts を import できません"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/*/model.ts"
+      ],
+      "rules": {
+        "typescript/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(@|(\\.\\./)+)/?(pages|server)(/|$)",
+                "message": "上の層は import できません。依存の向きは CLAUDE.md を参照"
+              },
+              {
+                "regex": "^(@|(\\.\\./)+)/?(db)(/|$)",
+                "message": "DB を読み書きするのは features の *.server.ts だけです"
+              },
+              {
+                "regex": "\\.server$",
+                "message": "ui と model はブラウザでも動くため、*.server.ts を import できません"
+              },
+              {
+                "regex": "^zod",
+                "message": "model.ts はブラウザに届くため、Zod は schema.ts に書いてください",
+                "allowTypeImports": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/*/*.server.ts"
+      ],
+      "rules": {
+        "typescript/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(@|(\\.\\./)+)/?(pages|server)(/|$)",
+                "message": "上の層は import できません。依存の向きは CLAUDE.md を参照"
+              },
+              {
+                "regex": "^(@reduxjs/waypoint|hono|@modelcontextprotocol|react)(/|$)",
+                "message": "業務ロジックは画面や HTTP の仕組みに依存させません"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/auth/session.server.ts"
+      ],
+      "rules": {
+        "typescript/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(@|(\\.\\./)+)/?(pages|server)(/|$)",
+                "message": "上の層は import できません。依存の向きは CLAUDE.md を参照"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/activity/api.ts"
+      ],
+      "rules": {
+        "typescript/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(@|(\\.\\./)+)/?(pages)(/|$)",
+                "message": "上の層は import できません。依存の向きは CLAUDE.md を参照"
+              },
+              {
+                "regex": "^(@|(\\.\\./)+)/?(server)(/|$)",
+                "message": "上の層は import できません。依存の向きは CLAUDE.md を参照",
+                "allowTypeImports": true
+              },
+              {
+                "regex": "^(@|(\\.\\./)+)/?(db)(/|$)",
+                "message": "DB を読み書きするのは features の *.server.ts だけです"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/shared/**"
+      ],
+      "rules": {
+        "typescript/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(@|(\\.\\./)+)/?(features|pages|server|db)(/|$)",
+                "message": "上の層は import できません。依存の向きは CLAUDE.md を参照"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/db/**"
+      ],
+      "rules": {
+        "typescript/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(@|(\\.\\./)+)/?(pages|server)(/|$)",
+                "message": "上の層は import できません。依存の向きは CLAUDE.md を参照"
+              },
+              {
+                "regex": "^(@|(\\.\\./)+)/?(features)(/|$)",
+                "message": "db が features から import できるのは型だけです",
+                "allowTypeImports": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/**/*.test.ts"
+      ],
+      "rules": {
+        "typescript/no-restricted-imports": "off"
+      }
+    }
+  ]
 }

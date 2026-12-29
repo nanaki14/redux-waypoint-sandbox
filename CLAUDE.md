@@ -31,6 +31,10 @@ src/
 
 - 依存の向きは `pages` / `server` → `features` → `shared`。`shared` から `features` を、`features` から `pages` を import しない。
   例外は `features/activity/api.ts` が読む `server/api.server.ts` の型だけ。
+  DB に触れるのは `features/*/*.server.ts` だけ。
+  これらは `.oxlintrc.json` の `overrides` で禁止している。通らないときは設定を緩めず、置き場所を直す。
+- 「どの商品を対象にするか」のような判断は `<機能>.server.ts` か `model.ts` に書く。`pages`、`widgets`、`server` は、
+  実行者を確認して関数を呼び、結果を表示用や応答の形にするだけにする。
 - `features` どうしは、`*.server.ts`、`model.ts`、`ui/` を通して使ってよい。
 - 新しい機能は `features/` にフォルダを足す。使わないファイルは作らない。
 - 複数の機能で使うと分かってから `shared` に移す。

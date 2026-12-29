@@ -1,26 +1,14 @@
 import { Link } from '@reduxjs/waypoint'
 
 import { requireViewer } from '@/features/auth/context'
-import { getRates } from '@/features/rates/rates.server'
 import { formatYen } from '@/shared/lib/format'
 
-import { grossMargin, lowMargin } from '../model'
-import { listProducts } from '../products.server'
+import { listLowMarginProducts } from '../products.server'
 import { MarginBar } from '../ui/MarginBar'
 
 /** 為替を待つので Promise のまま返す。待っている間も、ほかの部分は表示される。 */
 export function loader({ context }: Component.LoaderArgs) {
-  const actor = requireViewer(context)
-
-  async function read() {
-    const [products, rates] = await Promise.all([listProducts(actor, { status: 'published' }), getRates()])
-    const low = products
-      .filter((product) => grossMargin(product, rates) < lowMargin)
-      .sort((a, b) => grossMargin(a, rates) - grossMargin(b, rates))
-    return { products: low, rates }
-  }
-
-  return { watch: read() }
+  return { watch: listLowMarginProducts(requireViewer(context)) }
 }
 
 export function Pending() {

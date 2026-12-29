@@ -7,7 +7,16 @@ import { createActor } from '@/features/auth/model'
 
 import { parseProductForm } from './form'
 import { grossMargin } from './model'
-import { changeProductStatus, createProduct, getProduct, listProducts, updateProduct } from './products.server'
+import {
+  changeProductStatus,
+  createProduct,
+  getProduct,
+  getProductMargin,
+  getProductOverview,
+  listLowMarginProducts,
+  listProducts,
+  updateProduct,
+} from './products.server'
 
 const actor = (role: Role) => createActor({ id: role, name: role, role }, 'web')
 const input = { name: 'テスト用の定規', currency: 'USD', cost: 5, price: 2000, stock: 1 } as const
@@ -31,6 +40,15 @@ test('役割にない操作は拒否し、内容も変えない', async () => {
 test('検索は商品名と状態の両方で絞り込む', async () => {
   const found = await listProducts(actor('viewer'), { q: 'ペン', status: 'published' })
   expect(found.map((product) => product.id)).toEqual(['P-002', 'P-005'])
+})
+
+test('補充と価格の見直しは、公開中の商品だけを対象にする', async () => {
+  const { shortages } = await getProductOverview(actor('viewer'))
+  expect(shortages.map((product) => product.id)).toEqual(['P-002'])
+
+  const { products } = await listLowMarginProducts(actor('viewer'))
+  expect(products.map((product) => product.id)).toEqual(['P-007', 'P-005'])
+  expect((await getProductMargin(actor('viewer'), 'P-007')).grossMargin).toBeCloseTo(0.143, 3)
 })
 
 test('フォームの空欄を 0 として扱わない', () => {

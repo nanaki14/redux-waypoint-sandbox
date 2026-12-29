@@ -11,10 +11,8 @@ import {
 import { z } from 'zod'
 
 import { can } from '@/features/auth/model'
-import { grossMargin } from '@/features/products/model'
-import { createProduct, getProduct, listProducts, updateProduct } from '@/features/products/products.server'
+import { createProduct, getProductMargin, listProducts, updateProduct } from '@/features/products/products.server'
 import { productInput, productStatus } from '@/features/products/schema'
-import { getRatesOrNull } from '@/features/rates/rates.server'
 import { verifyToken } from '@/features/tokens/tokens.server'
 import { AppError } from '@/shared/lib/errors'
 
@@ -54,11 +52,7 @@ function createServer(actor: Actor) {
       inputSchema: z.object({ id }),
       annotations: { readOnlyHint: true },
     },
-    (input) =>
-      reply(async () => {
-        const [product, rates] = await Promise.all([getProduct(actor, input.id), getRatesOrNull()])
-        return { product, grossMargin: rates && grossMargin(product, rates), rates }
-      }),
+    (input) => reply(() => getProductMargin(actor, input.id)),
   )
 
   if (can(actor, 'product:write')) {
