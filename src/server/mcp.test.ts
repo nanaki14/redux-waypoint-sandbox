@@ -52,7 +52,7 @@ test('ほかのサイトの画面からの呼び出しは 403', async () => {
 test('できることに応じてツールが変わり、公開するツールはない', async () => {
   const read = ['search_products', 'get_product_margin']
   expect(await toolNames('admin', 'read')).toEqual(read)
-  expect(await toolNames('admin', 'write')).toEqual([...read, 'add_product_draft', 'update_product'])
+  expect(await toolNames('admin', 'write')).toEqual([...read, 'add_product_draft', 'update_product_draft'])
 })
 
 test('閲覧のみの人は編集トークンを発行できない', async () => {
@@ -75,6 +75,20 @@ test('MCP から追加した商品は下書きになり、MCP 経由として記
   expect(invalid.isError).toBe(true)
   const missing = await client.callTool({ name: 'get_product_margin', arguments: { id: 'P-999' } })
   expect(missing).toMatchObject({ isError: true, content: [{ text: '商品 P-999 は見つかりません' }] })
+})
+
+test('MCP から下書きは編集できるが、公開中の商品は編集できない', async () => {
+  const { token } = await issueToken(actorOf('admin'), { label: 'test', scope: 'write' })
+  const client = await connect(token)
+  const input = { name: '価格を変えた商品', currency: 'USD', cost: 1, price: 100, stock: 1 }
+
+  const before = await getProduct(actorOf('admin'), 'P-001')
+  const live = await client.callTool({ name: 'update_product_draft', arguments: { ...input, id: 'P-001' } })
+  expect(live.isError).toBe(true)
+  expect(await getProduct(actorOf('admin'), 'P-001')).toEqual(before)
+
+  await client.callTool({ name: 'update_product_draft', arguments: { ...input, id: 'P-006' } })
+  expect(await getProduct(actorOf('admin'), 'P-006')).toMatchObject({ ...input, status: 'draft' })
 })
 
 test('失効と期限切れはすぐ効き、他人のトークンは失効できない', async () => {

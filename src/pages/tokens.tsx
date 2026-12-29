@@ -51,7 +51,7 @@ export default function Tokens({ data, actions }: Route.Props) {
     <>
       <PageHeader
         title="AI連携"
-        note="ClaudeなどのAIから商品を検索したり、下書きを追加したりできます。公開はこの画面からだけ行えます。"
+        note="ClaudeなどのAIから商品を検索したり、下書きを追加、編集したりできます。公開と、公開した後の編集は、人がこの管理画面で行います。"
       />
 
       <section className="max-w-2xl">

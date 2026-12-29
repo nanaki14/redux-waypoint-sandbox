@@ -58,16 +58,19 @@ function createServer(actor: Actor) {
   if (can(actor, 'product:write')) {
     server.registerTool(
       'add_product_draft',
-      { description: '商品を下書きとして追加する。公開は人が画面で行う。', inputSchema: productInput },
+      {
+        description: '商品を下書きとして追加する。公開は人が画面で行う。',
+        inputSchema: productInput,
+        annotations: { destructiveHint: false },
+      },
       (input) => reply(() => createProduct(actor, input)),
     )
 
     server.registerTool(
-      'update_product',
+      'update_product_draft',
       {
-        description: '商品の内容を上書きする。変えない項目も、いまの値をすべて渡す。',
+        description: '下書きの商品の内容を上書きする。変えない項目も、いまの値をすべて渡す。公開中と販売終了の商品は編集できない。',
         inputSchema: productInput.extend({ id }),
-        annotations: { idempotentHint: true },
       },
       ({ id: productId, ...input }) => reply(() => updateProduct(actor, productId, input)),
     )

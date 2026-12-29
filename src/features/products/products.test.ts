@@ -5,7 +5,7 @@ import { expect, test } from 'vitest'
 import { listActivities } from '@/features/activity/activity.server'
 import { createActor } from '@/features/auth/model'
 
-import { parseProductForm } from './form'
+import { parseProductForm, type ProductFormValues } from './form'
 import { grossMargin } from './model'
 import {
   changeProductStatus,
@@ -54,6 +54,14 @@ test('補充と価格の見直しは、公開中の商品だけを対象にす�
 test('フォームの空欄を 0 として扱わない', () => {
   const parsed = parseProductForm({ name: ' ', currency: 'JPY', cost: '', price: '12.5', stock: '' })
   expect(parsed.error?.issues.map((issue) => issue.path[0])).toEqual(['name', 'currency', 'cost', 'price', 'stock'])
+})
+
+test('壊れた入力や大きすぎる値は、例外ではなく入力エラーになる', () => {
+  const broken = { name: 'x', currency: 'USD', cost: ['1', '2'], price: null } as unknown
+  expect(parseProductForm(broken as ProductFormValues).success).toBe(false)
+
+  const huge = parseProductForm({ name: 'x', currency: 'USD', cost: '999999', price: '1', stock: '1' })
+  expect(huge.error?.issues.map((issue) => issue.message)).toEqual(['100,000以下で入力してください'])
 })
 
 test('粗利率は仕入れ通貨のレートで計算する', () => {

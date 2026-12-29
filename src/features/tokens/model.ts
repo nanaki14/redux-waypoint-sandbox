@@ -1,4 +1,4 @@
-export const scopeLabels = { read: '読み取りのみ', write: '読み取りと編集' } as const
+export const scopeLabels = { read: '読み取りのみ', write: '読み取りと下書きの編集' } as const
 export type TokenScope = keyof typeof scopeLabels
 
 /** 画面に出してよい情報だけ。トークン本体もハッシュも含めない。 */

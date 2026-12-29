@@ -9,7 +9,7 @@ import { createProduct } from '@/features/products/products.server'
 import { ProductFields } from '@/features/products/ui/ProductFields'
 import { invalid, rejected } from '@/shared/lib/validation'
 import { buttonClass } from '@/shared/ui/Button'
-import { Notice } from '@/shared/ui/Notice'
+import { FormFailure } from '@/shared/ui/FormFailure'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { SubmitButton } from '@/shared/ui/SubmitButton'
 
@@ -42,9 +42,7 @@ export default function NewProduct({ actions }: Route.Props) {
       <Form action={actions.create} noValidate className="max-w-2xl">
         {(result) => (
           <>
-            {result && result.status !== 'success' && result.status !== 'redirect' && (
-              <Notice tone="error">追加できませんでした。入力内容を確認してください。</Notice>
-            )}
+            <FormFailure result={result} title="追加できませんでした。" />
             <ProductFields result={result} />
             <div className="mt-8 flex gap-2">
               <SubmitButton>下書きとして追加</SubmitButton>

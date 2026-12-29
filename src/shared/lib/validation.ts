@@ -23,7 +23,8 @@ export function rejected(error: unknown) {
   return response({ issues: [{ message: error.message }] }, { status: 'unprocessable_content' })
 }
 
-/** フォームの文字列を数値にする。空欄を 0 と解釈しない。 */
-export function toNumber(value: string) {
+/** フォームの文字列を数値にする。空欄を 0 と解釈しない。文字列でない値は、そのまま Zod に渡して弾く。 */
+export function toNumber(value: unknown) {
+  if (typeof value !== 'string') return value
   return value.trim() === '' ? undefined : Number(value)
 }

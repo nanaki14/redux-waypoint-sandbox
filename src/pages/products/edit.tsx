@@ -17,6 +17,7 @@ import { getRatesOrNull } from '@/features/rates/rates.server'
 import { AppError } from '@/shared/lib/errors'
 import { formatForeign, formatYen } from '@/shared/lib/format'
 import { invalid, rejected } from '@/shared/lib/validation'
+import { FormFailure } from '@/shared/ui/FormFailure'
 import { Notice } from '@/shared/ui/Notice'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { SubmitButton } from '@/shared/ui/SubmitButton'
@@ -83,9 +84,7 @@ export default function EditProduct({ data, loaderData, actions }: Route.Props) 
           {(result) => (
             <>
               {result?.status === 'success' && <Notice tone="success">変更を保存しました。</Notice>}
-              {result && result.status !== 'success' && result.status !== 'redirect' && (
-                <Notice tone="error">保存できませんでした。入力内容を確認してください。</Notice>
-              )}
+              <FormFailure result={result} title="保存できませんでした。" />
               <ProductFields result={result} product={product} />
               <SubmitButton className="mt-8">変更を保存</SubmitButton>
             </>

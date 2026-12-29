@@ -66,9 +66,14 @@ export async function createProduct(actor: Actor, input: ProductInput): Promise<
   return product
 }
 
+/** MCP から編集できるのは下書きだけ。公開中の価格などが、人の確認なしに変わるのを防ぐ。 */
 export async function updateProduct(actor: Actor, id: string, input: ProductInput): Promise<Product> {
   authorize(actor, 'product:write')
-  return save(actor, { ...(await getProduct(actor, id)), ...input }, 'updated')
+  const current = await getProduct(actor, id)
+  if (actor.via === 'mcp' && current.status !== 'draft') {
+    throw new AppError('forbidden', 'MCP から編集できるのは下書きだけです。この商品は画面から編集してください')
+  }
+  return save(actor, { ...current, ...input }, 'updated')
 }
 
 export async function changeProductStatus(actor: Actor, id: string, status: ProductStatus): Promise<Product> {
