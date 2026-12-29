@@ -1,0 +1,11 @@
+{
+  "extends": "@reduxjs/waypoint/tsconfig.json",
+  "compilerOptions": {
+    "jsxImportSource": "@reduxjs/waypoint",
+    "exactOptionalPropertyTypes": true,
+    "noUncheckedIndexedAccess": true
+  },
+  "include": ["components", "routes", "ui", "*.ts"],
+  "exclude": ["vite.config.ts", "vitest.config.ts", "routes.ts", "**/*.server.ts"],
+  "references": [{ "path": "./tsconfig.node.json" }]
+}
