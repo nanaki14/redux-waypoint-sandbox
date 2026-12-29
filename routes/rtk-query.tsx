@@ -1,13 +1,23 @@
-import type { AppStore } from '../store'
+import type { AppState, AppStore } from '../store'
 
 import { tasksApi } from '../tasks-api'
 import { TaskList } from '../ui/TaskList'
 
-/** 最初の表示はサーバーで取得し、以後はブラウザの RTK Query キャッシュを使う。 */
-export async function loader({ store }: Route.LoaderArgs<AppStore>) {
-  await store.dispatch(tasksApi.endpoints.list.initiate()).unwrap()
-  // loader は必ずオブジェクトを返す。一覧は RTK Query のキャッシュとしてブラウザへ届く。
+/** 最初の表示はサーバーで取得を始め、以後はブラウザの RTK Query キャッシュを使う。 */
+export function loader({ store }: Route.LoaderArgs<AppStore>) {
+  const list = store.dispatch(tasksApi.endpoints.list.initiate())
+  // 一覧そのものは RTK Query のキャッシュとして届くので、ここでは完了だけを伝える。
+  return { loaded: list.unwrap().then(() => {}) }
+}
+
+/** RTK Query に Suspense 用のフックはないため、read() で完了を待つ。その間は Pending が出る。 */
+export function select(_state: AppState, { loaderData, read }: Route.SelectArgs) {
+  read(loaderData.loaded)
   return {}
+}
+
+export function Pending() {
+  return <p role="status">一覧を読み込み中…</p>
 }
 
 export function ErrorBoundary() {

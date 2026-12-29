@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:slow": "TASKS_DELAY_MS=1500 vite",
     "build": "vite build",
     "start": "waypoint-server",
     "typegen": "waypoint typegen",

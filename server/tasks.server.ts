@@ -10,7 +10,11 @@ let tasks: Task[] = [
 ]
 let nextId = 3
 
+/** Suspense の表示を確かめるための遅延（ミリ秒）。`pnpm dev:slow` で設定する。 */
+const delay = Number(process.env.TASKS_DELAY_MS) || 0
+
 export async function listTasks(): Promise<Task[]> {
+  if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay))
   return tasks
 }
 

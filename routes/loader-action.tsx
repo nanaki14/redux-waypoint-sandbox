@@ -1,8 +1,9 @@
+import type { Task } from '../shared/task'
 import type { AppState } from '../store'
 
 import { action, Form, response } from '@reduxjs/waypoint'
-import { startTransition, useOptimistic, useState } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
+import { startTransition, Suspense, use, useOptimistic, useState } from 'react'
+import { useDispatch } from 'react-redux'
 import { z } from 'zod'
 
 import TaskStats from '../components/TaskStats'
@@ -16,13 +17,17 @@ import { TaskList } from '../ui/TaskList'
 
 const toggleInput = setDoneInput.extend({ id: z.string() })
 
-export async function loader({ context }: Route.LoaderArgs) {
-  return { tasks: await context.get(taskQueries).list() }
+/** await せずに Promise のまま返すので、見出しとフォームは一覧を待たずに表示される。 */
+export function loader({ context }: Route.LoaderArgs) {
+  return { tasks: context.get(taskQueries).list() }
 }
 
-/** 絞り込みは store の値で行うので、切り替えても loader は走らない。 */
-export function select(state: AppState, { loaderData }: Route.SelectArgs) {
-  return { tasks: loaderData.tasks.filter((task) => !state.view.hideDone || !task.done) }
+/**
+ * loaderData.tasks をここに含めないので、画面全体は止まらない。待つのは <Suspense> の中の Tasks だけ。
+ * 絞り込みの設定は store の値なので、切り替えても loader は走らない。
+ */
+export function select(state: AppState) {
+  return { hideDone: state.view.hideDone }
 }
 
 export const actions = {
@@ -48,24 +53,12 @@ export const actions = {
   }),
 }
 
-export default function LoaderAction({ data, actions }: Route.Props) {
-  const dispatch = useDispatch()
-  const hideDone = useSelector((state: AppState) => state.view.hideDone)
-  const [error, setError] = useState<string | null>(null)
-  const [tasks, applyToggle] = useOptimistic(data.tasks, (current, change: { id: string; done: boolean }) =>
-    current.map((task) => (task.id === change.id ? { ...task, done: change.done } : task)),
-  )
+export function ErrorBoundary() {
+  return <p role="alert">一覧を読み込めませんでした。</p>
+}
 
-  const toggle = (id: string, done: boolean) => {
-    startTransition(async () => {
-      applyToggle({ id, done })
-      const failed = await actions.toggle({ id, done }).then(
-        (result) => result.status !== 'success',
-        () => true,
-      )
-      startTransition(() => setError(failed ? '更新できませんでした' : null))
-    })
-  }
+export default function LoaderAction({ data, loaderData, actions }: Route.Props) {
+  const dispatch = useDispatch()
 
   return (
     <>
@@ -87,13 +80,46 @@ export default function LoaderAction({ data, actions }: Route.Props) {
       <label>
         <input
           type="checkbox"
-          checked={hideDone}
+          checked={data.hideDone}
           onChange={(event) => dispatch(viewSlice.actions.hideDoneChanged(event.target.checked))}
         />{' '}
         完了を隠す
       </label>
+      <Suspense fallback={<p role="status">一覧を読み込み中…</p>}>
+        <Tasks tasks={loaderData.tasks} hideDone={data.hideDone} toggle={actions.toggle} />
+      </Suspense>
+    </>
+  )
+}
+
+type TasksProps = {
+  tasks: Promise<Task[]>
+  hideDone: boolean
+  toggle: Route.Props['actions']['toggle']
+}
+
+/** use() は <Suspense> より内側の部品で呼ぶ。楽観的な値も、一覧が届いた後のこの部品が持つ。 */
+function Tasks({ tasks, hideDone, toggle }: TasksProps) {
+  const [error, setError] = useState<string | null>(null)
+  const [current, applyToggle] = useOptimistic(use(tasks), (list, change: { id: string; done: boolean }) =>
+    list.map((task) => (task.id === change.id ? { ...task, done: change.done } : task)),
+  )
+
+  const onToggle = (id: string, done: boolean) => {
+    startTransition(async () => {
+      applyToggle({ id, done })
+      const failed = await toggle({ id, done }).then(
+        (result) => result.status !== 'success',
+        () => true,
+      )
+      startTransition(() => setError(failed ? '更新できませんでした' : null))
+    })
+  }
+
+  return (
+    <>
       {error && <p role="alert">{error}</p>}
-      <TaskList tasks={tasks} onToggle={toggle} />
+      <TaskList tasks={current.filter((task) => !hideDone || !task.done)} onToggle={onToggle} />
     </>
   )
 }

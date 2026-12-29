@@ -6,6 +6,7 @@ Redux Waypoint 0.11 を試すサンドボックス。Waypoint は 2026年12月�
 ## コマンド
 
 - `pnpm dev` / `pnpm build` / `pnpm start`
+- `pnpm dev:slow` — 一覧の読み取りを 1.5 秒遅らせ、Suspense の表示を確かめる
 - `pnpm check` — 変更後に必ず通す。CI 相当の一式
 - `pnpm typegen` — ルートや Managed Component を増減したら実行し、`waypoint.d.ts` もコミットする
 
@@ -24,6 +25,16 @@ Redux Waypoint 0.11 を試すサンドボックス。Waypoint は 2026年12月�
 - 読み取りと更新は同じ側に揃える。loader なら action + `useOptimistic`、RTK Query なら mutation + `updateQueryData`。
 - サーバーのデータを slice にコピーしない。slice は表示設定などブラウザだけの状態に使い、`select` で合流させる。
 - `components/` は Managed Component 用。普通の部品は `ui/` に置く（保存時に `useState` が保持される）。
+
+## Suspense と楽観的 UI
+
+- 遅い読み取りは loader で `await` せず Promise のまま返す。ステータスやリダイレクトの判定に使うものだけ `await` する。
+- 画面の一部だけ待たせる: `select` の結果に Promise を含めず、`<Suspense>` の内側の部品で `use(loaderData.x)` を読む（`routes/loader-action.tsx`）。
+- ルート全体を待たせる: `Pending` を export する。RTK Query には Suspense 用のフックがないので、`select` の `read()` で完了を待つ（`routes/rtk-query.tsx`）。
+- action 後の再取得では fallback に戻らず、前の表示のまま差し替わる。
+- `useOptimistic` は値を使う範囲の一番近い共通の親に置く。複数ページで共有するなら共通レイアウトに置いて Context で配れるが、
+  レイアウトの loader は移動のたびに走る。離れた場所で共有し、再取得も減らしたいなら RTK Query を使う。
+- JavaScript が無効だと、遅れて届いた部分は表示されない。必要なページだけ `documentRendering` を `'complete'` にする。
 
 ## 確認済みの落とし穴
 

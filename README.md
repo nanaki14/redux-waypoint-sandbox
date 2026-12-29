@@ -4,16 +4,17 @@
 
 ```sh
 pnpm install
-pnpm dev      # 開発サーバー
-pnpm check    # 型生成の差分、lint、型検査、テスト、ビルド
+pnpm dev       # 開発サーバー
+pnpm dev:slow  # 読み取りを遅らせて Suspense の表示を確かめる
+pnpm check     # 型生成の差分、lint、型検査、テスト、ビルド
 ```
 
 Node.js 24.20 以降の 24 系、または 26 以降が必要です。
 
 | URL | 試せること |
 | --- | --- |
-| `/` | loader + action、Zod、`useOptimistic`、`select` での絞り込み、Managed Component、JS なしのフォーム |
-| `/rtk-query` | RTK Query + Hono、サーバーでの先読み、楽観的更新と取り消し |
+| `/` | loader + action、Zod、`<Suspense>` と `use`、`useOptimistic`、store の値での絞り込み、Managed Component、JS なしのフォーム |
+| `/rtk-query` | RTK Query + Hono、`Pending`、サーバーでの先読み、楽観的更新と取り消し |
 | `/export` | Waypoint の API ルートでの CSV ダウンロード |
 | `/api/tasks` | Hono の JSON API（GET / POST / PATCH） |
 
