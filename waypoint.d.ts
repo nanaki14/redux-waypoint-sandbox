@@ -9,9 +9,9 @@ type Inputs = {}
 type PendingProps<_Inputs extends object = never> = W.PendingProps
 type ErrorBoundaryProps<_Inputs extends object = never> = W.ErrorBoundaryProps
 
-declare module './components/TaskStats.tsx' {
+declare module './src/features/products/widgets/MarginWatch.tsx' {
   namespace Component {
-    type Module = typeof import('./components/TaskStats.tsx')
+    type Module = typeof import('./src/features/products/widgets/MarginWatch.tsx')
 
     export type LoaderArgs<_Inputs extends object = never, Store = W.DefaultStore> = W.ComponentLoaderArgs<
       Inputs,
@@ -24,15 +24,117 @@ declare module './components/TaskStats.tsx' {
   }
 }
 
-declare module './routes/export.api.ts' {
+declare module './src/features/products/widgets/ProductHistory.tsx' {
+  namespace Component {
+    type Module = typeof import('./src/features/products/widgets/ProductHistory.tsx')
+
+    export type LoaderArgs<_Inputs extends object = never, Store = W.DefaultStore> = W.ComponentLoaderArgs<
+      Inputs,
+      Store
+    >
+    export type SelectArgs<_Source = never, _Inputs extends object = never> = W.ComponentSelectArgs<Module, Inputs>
+    export type Props<_Source = never, _Inputs extends object = never> = W.ComponentProps<Module, Inputs>
+    export type PendingProps<_Inputs extends object = never> = W.PendingProps<Inputs>
+    export type ErrorBoundaryProps<_Inputs extends object = never> = W.ErrorBoundaryProps<Inputs>
+  }
+}
+
+declare module './src/features/rates/widgets/RatePanel.tsx' {
+  namespace Component {
+    type Module = typeof import('./src/features/rates/widgets/RatePanel.tsx')
+
+    export type LoaderArgs<_Inputs extends object = never, Store = W.DefaultStore> = W.ComponentLoaderArgs<
+      Inputs,
+      Store
+    >
+    export type SelectArgs<_Source = never, _Inputs extends object = never> = W.ComponentSelectArgs<Module, Inputs>
+    export type Props<_Source = never, _Inputs extends object = never> = W.ComponentProps<Module, Inputs>
+    export type PendingProps<_Inputs extends object = never> = W.PendingProps<Inputs>
+    export type ErrorBoundaryProps<_Inputs extends object = never> = W.ErrorBoundaryProps<Inputs>
+  }
+}
+
+declare module './src/pages/activity.tsx' {
+  namespace Route {
+    type Module = typeof import('./src/pages/activity.tsx')
+    type Actions = W.RouteActions<Module>
+
+    export type { LoaderArgs, ActionArgs, Middleware, MiddlewareArgs, PendingProps, ErrorBoundaryProps }
+    export type Props<_Source = never> = W.RouteProps<Module>
+    export type SelectArgs<_Source = never> = W.RouteSelectArgs<Module>
+    export type Action<Name extends keyof Actions> = Actions[Name]
+  }
+}
+
+declare module './src/pages/admin.tsx' {
+  namespace Route {
+    type Module = typeof import('./src/pages/admin.tsx')
+    type Actions = W.RouteActions<Module>
+
+    export type { LoaderArgs, ActionArgs, Middleware, MiddlewareArgs, PendingProps, ErrorBoundaryProps }
+    export type Props<_Source = never> = W.RouteProps<Module>
+    export type SelectArgs<_Source = never> = W.RouteSelectArgs<Module>
+    export type Action<Name extends keyof Actions> = Actions[Name]
+  }
+}
+
+declare module './src/pages/dashboard.tsx' {
+  namespace Route {
+    type Module = typeof import('./src/pages/dashboard.tsx')
+    type Actions = W.RouteActions<Module>
+
+    export type { LoaderArgs, ActionArgs, Middleware, MiddlewareArgs, PendingProps, ErrorBoundaryProps }
+    export type Props<_Source = never> = W.RouteProps<Module>
+    export type SelectArgs<_Source = never> = W.RouteSelectArgs<Module>
+    export type Action<Name extends keyof Actions> = Actions[Name]
+  }
+}
+
+declare module './src/pages/login.tsx' {
+  namespace Route {
+    type Module = typeof import('./src/pages/login.tsx')
+    type Actions = W.RouteActions<Module>
+
+    export type { LoaderArgs, ActionArgs, Middleware, MiddlewareArgs, PendingProps, ErrorBoundaryProps }
+    export type Props<_Source = never> = W.RouteProps<Module>
+    export type SelectArgs<_Source = never> = W.RouteSelectArgs<Module>
+    export type Action<Name extends keyof Actions> = Actions[Name]
+  }
+}
+
+declare module './src/pages/not-found.tsx' {
+  namespace Route {
+    type Module = typeof import('./src/pages/not-found.tsx')
+    type Actions = W.RouteActions<Module>
+
+    export type { LoaderArgs, ActionArgs, Middleware, MiddlewareArgs, PendingProps, ErrorBoundaryProps }
+    export type Props<_Source = never> = W.RouteProps<Module>
+    export type SelectArgs<_Source = never> = W.RouteSelectArgs<Module>
+    export type Action<Name extends keyof Actions> = Actions[Name]
+  }
+}
+
+declare module './src/pages/products/edit.tsx' {
+  namespace Route {
+    type Module = typeof import('./src/pages/products/edit.tsx')
+    type Actions = W.RouteActions<Module>
+
+    export type { LoaderArgs, ActionArgs, Middleware, MiddlewareArgs, PendingProps, ErrorBoundaryProps }
+    export type Props<_Source = never> = W.RouteProps<Module>
+    export type SelectArgs<_Source = never> = W.RouteSelectArgs<Module>
+    export type Action<Name extends keyof Actions> = Actions[Name]
+  }
+}
+
+declare module './src/pages/products/export.api.ts' {
   namespace Route {
     export type { LoaderArgs, Middleware, MiddlewareArgs }
   }
 }
 
-declare module './routes/loader-action.tsx' {
+declare module './src/pages/products/list.tsx' {
   namespace Route {
-    type Module = typeof import('./routes/loader-action.tsx')
+    type Module = typeof import('./src/pages/products/list.tsx')
     type Actions = W.RouteActions<Module>
 
     export type { LoaderArgs, ActionArgs, Middleware, MiddlewareArgs, PendingProps, ErrorBoundaryProps }
@@ -42,9 +144,9 @@ declare module './routes/loader-action.tsx' {
   }
 }
 
-declare module './routes/root.tsx' {
+declare module './src/pages/products/new.tsx' {
   namespace Route {
-    type Module = typeof import('./routes/root.tsx')
+    type Module = typeof import('./src/pages/products/new.tsx')
     type Actions = W.RouteActions<Module>
 
     export type { LoaderArgs, ActionArgs, Middleware, MiddlewareArgs, PendingProps, ErrorBoundaryProps }
@@ -54,9 +156,21 @@ declare module './routes/root.tsx' {
   }
 }
 
-declare module './routes/rtk-query.tsx' {
+declare module './src/pages/root.tsx' {
   namespace Route {
-    type Module = typeof import('./routes/rtk-query.tsx')
+    type Module = typeof import('./src/pages/root.tsx')
+    type Actions = W.RouteActions<Module>
+
+    export type { LoaderArgs, ActionArgs, Middleware, MiddlewareArgs, PendingProps, ErrorBoundaryProps }
+    export type Props<_Source = never> = W.RouteProps<Module>
+    export type SelectArgs<_Source = never> = W.RouteSelectArgs<Module>
+    export type Action<Name extends keyof Actions> = Actions[Name]
+  }
+}
+
+declare module './src/pages/tokens.tsx' {
+  namespace Route {
+    type Module = typeof import('./src/pages/tokens.tsx')
     type Actions = W.RouteActions<Module>
 
     export type { LoaderArgs, ActionArgs, Middleware, MiddlewareArgs, PendingProps, ErrorBoundaryProps }

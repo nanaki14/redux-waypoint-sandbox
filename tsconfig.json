@@ -3,9 +3,30 @@
   "compilerOptions": {
     "jsxImportSource": "@reduxjs/waypoint",
     "exactOptionalPropertyTypes": true,
-    "noUncheckedIndexedAccess": true
+    "noUncheckedIndexedAccess": true,
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    }
   },
-  "include": ["components", "routes", "ui", "*.ts"],
-  "exclude": ["vite.config.ts", "vitest.config.ts", "routes.ts", "**/*.server.ts"],
-  "references": [{ "path": "./tsconfig.node.json" }]
+  "include": [
+    "src",
+    "waypoint.d.ts"
+  ],
+  "exclude": [
+    "src/**/*.server.ts",
+    "src/**/*.test.ts",
+    "src/**/model.ts",
+    "src/**/schema.ts",
+    "src/**/form.ts",
+    "src/**/context.ts",
+    "src/routes.ts",
+    "src/shared/lib"
+  ],
+  "references": [
+    {
+      "path": "./tsconfig.node.json"
+    }
+  ]
 }

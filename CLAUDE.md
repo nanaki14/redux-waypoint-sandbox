@@ -1,55 +1,89 @@
 # redux-waypoint-sandbox
 
-Redux Waypoint 0.11 を試すサンドボックス。Waypoint は 2026年12月公開の新しいフレームワークなので、記憶に頼らず
-公式ドキュメント（https://waypoint.reduxjs.org/docs/ 、原文は reduxjs/redux-waypoint の `docs/`）を確認してから書く。
+Redux Waypoint 0.11 で「管理画面 + MCP + 認証 + 外部データ」の構成を試すモック。Waypoint は 2026年12月公開の新しい
+フレームワークなので、記憶に頼らず公式ドキュメント（https://waypoint.reduxjs.org/docs/ 、原文は reduxjs/redux-waypoint の
+`docs/`）を確認してから書く。
 
 ## コマンド
 
-- `pnpm dev` / `pnpm build` / `pnpm start`
-- `pnpm dev:slow` — 一覧の読み取りを 1.5 秒遅らせ、Suspense の表示を確かめる
+- `pnpm dev` / `pnpm build` / `pnpm start:demo`
 - `pnpm check` — 変更後に必ず通す。CI 相当の一式
 - `pnpm typegen` — ルートや Managed Component を増減したら実行し、`waypoint.d.ts` もコミットする
+
+## ディレクトリ
+
+```
+src/
+  routes.ts              URL の一覧
+  middleware.server.ts   入り口の振り分けと、実行者の確認
+  store.ts               RTK Query の登録
+  pages/                 URL ごとの画面。loader / action と、部品の組み立て
+  features/<機能>/
+    model.ts             型、ラベル、計算。ブラウザでも使うので Zod を入れない
+    schema.ts            Zod の入力スキーマ。画面と MCP で共有する
+    <機能>.server.ts     業務ロジックと DB の読み書き
+    ui/                  見た目の部品。データは props で受け取る
+    widgets/             Managed Component。置くだけで自分のデータを読む
+  server/                HTTP の入り口（Hono の API、MCP）
+  db/                    メモリの DB と初期データ
+  shared/                機能に属さない ui と lib
+```
+
+- 依存の向きは `pages` / `server` → `features` → `shared`。`shared` から `features` を、`features` から `pages` を import しない。
+  例外は `features/activity/api.ts` が読む `server/api.server.ts` の型だけ。
+- `features` どうしは、`*.server.ts`、`model.ts`、`ui/` を通して使ってよい。
+- 新しい機能は `features/` にフォルダを足す。使わないファイルは作らない。
+- 複数の機能で使うと分かってから `shared` に移す。
 
 ## どこに何を書くか
 
 | やりたいこと | 書く場所 |
 | --- | --- |
-| 画面の表示データ | ルートの `loader` |
-| 画面のフォームや更新 | ルートの `action` + Zod（`shared/validation.ts` の `invalid()`） |
-| 操作の多い部分、ブラウザでの使い回し | RTK Query（`tasks-api.ts`）+ Hono |
-| 外部向け JSON API、Webhook、更新系の API | Hono（`server/api.server.ts`） |
-| ダウンロードなど、ページと権限を共有する GET | Waypoint の API ルート（`*.api.ts`。GET と HEAD のみ） |
-| 業務ロジック | `server/*.server.ts` のただの関数。Waypoint にも Hono にも依存させない |
+| 画面の表示データ、フォームと更新 | `pages` の `loader` / `action` |
+| 後から開くもの、遅いもの、いろいろな画面に置くもの | `features/*/widgets` |
+| ブラウザから定期的に読み直すもの | RTK Query（`features/activity/api.ts`）+ Hono |
+| 自分の画面から使う JSON API | `server/api.server.ts`。ログインのセッションで動く |
+| AI 向けの操作 | `server/mcp.server.ts`。Bearer トークンで動く。API を1対1で写さず、目的の単位でツールにする |
+| ダウンロードなど、ページと権限を共有する GET | `pages/**/*.api.ts`（GET と HEAD のみ） |
 
-- Hono は Waypoint の中に入れている（`middleware.server.ts` が `/api/*` を渡す）。開発サーバーでも動くのはこの形だけ。
-- 読み取りと更新は同じ側に揃える。loader なら action + `useOptimistic`、RTK Query なら mutation + `updateQueryData`。
-- サーバーのデータを slice にコピーしない。slice は表示設定などブラウザだけの状態に使い、`select` で合流させる。
-- `components/` は Managed Component 用。普通の部品は `ui/` に置く（保存時に `useState` が保持される）。
+## 認証と権限
 
-## Suspense と楽観的 UI
+- 業務ロジックは第1引数で `Actor`（実行者）を受け取り、その中で `authorize()` する。どの入り口から来ても同じ確認になる。
+- 画面でボタンを隠すのは見た目のため。それだけを守りにしない。
+- ログインの確認は `pages/admin.tsx` の `middleware` で行う。loader は並列に走るため、親の loader では守れない。
+- widgets はブラウザから任意の props で直接呼べる。loader で `requireViewer()` と props の型の確認を必ず行う。
+- MCP のトークンは、持ち主の役割とできることの重なる分だけ使える。公開の権限は渡さない。保存するのはハッシュだけ。
+- 利用者に見せるエラーは `AppError`。action では `rejected()`、API と MCP では入り口で変換する。
 
-- 遅い読み取りは loader で `await` せず Promise のまま返す。ステータスやリダイレクトの判定に使うものだけ `await` する。
-- 画面の一部だけ待たせる: `select` の結果に Promise を含めず、`<Suspense>` の内側の部品で `use(loaderData.x)` を読む（`routes/loader-action.tsx`）。
-- ルート全体を待たせる: `Pending` を export する。RTK Query には Suspense 用のフックがないので、`select` の `read()` で完了を待つ（`routes/rtk-query.tsx`）。
-- action 後の再取得では fallback に戻らず、前の表示のまま差し替わる。
-- `useOptimistic` は値を使う範囲の一番近い共通の親に置く。複数ページで共有するなら共通レイアウトに置いて Context で配れるが、
-  レイアウトの loader は移動のたびに走る。離れた場所で共有し、再取得も減らしたいなら RTK Query を使う。
-- JavaScript が無効だと、遅れて届いた部分は表示されない。必要なページだけ `documentRendering` を `'complete'` にする。
+## 外部データ
+
+- 取得は `*.server.ts` に閉じ込め、タイムアウト、Zod での検証、キャッシュ、失敗時の扱いをそこで決める（`rates.server.ts`）。
+- loader では `await` せず Promise のまま返し、`<Suspense>` の内側か widget の `Pending` で待つ。外部の遅れや障害で画面全体を止めない。
+- 取れなかった値を推測で埋めない。
+
+## スタイル
+
+- Tailwind v4。色と書体は `src/styles.css` の `@theme` で名前を付けたものだけを使う。
+- 表は `.ledger`。角丸のカードで囲まず、罫線で区切る。赤（`stamp`）は注意が必要なところだけに使う。
 
 ## 確認済みの落とし穴
 
-- loader は画面移動、戻る・進む、action の成功のたびに、共通レイアウトの分も含めて再実行される。`root.tsx` に重い読み取りを置かない。
-- React の `cache()` は loader の重複をまとめない。`context` に置いた `taskQueries` を使い、書き込み後は `clear()` を呼ぶ。
+- Managed Component は `vite.config.ts` の `componentsDir`（`src/features`）の中だけで認識される。外に置くとビルドは通るが、表示時に失敗する。
+- React Compiler の Fast Refresh は、ルートと Managed Component の分割と衝突し、開発サーバーだけが失敗する。`refreshExclude` は
+  `pages/` と `widgets/` を見ているので、Managed Component は必ず `widgets/` に置く。
+- loader は画面移動、戻る・進む、action の成功のたびに、レイアウトの分も含めて再実行される。`admin.tsx` に重い読み取りを置かない。
 - loader は必ずオブジェクトを返す。何もなければ `{}`。返し忘れは型検査で検出されず、実行時に失敗する。
-- loader の中で `await` すると、その完了まで `Pending` は出ない。
-- loader は並列に走る。認可は親の loader ではなく `middleware` で行う。Managed Component はブラウザから直接呼べるので、その loader でも確認する。
-- サーバーの store はリクエストごとに新品。「store にあれば loader を省略」はできない。
-- `react({ compiler: true })` の Fast Refresh は、ルートと Managed Component の分割と衝突し、開発サーバーだけが失敗する。`vite.config.ts` の `refreshExclude` を外さない。
+- `select` を書かないと、loader が返した Promise を `data` で待ってしまう。一部だけ待たせるときは `select` で外す。
+- `useOptimistic` の仮の値は `select` から見えない。別のページと共有するなら RTK Query を使う。
+- サーバーの store はリクエストごとに新品。React の `cache()` も loader の重複をまとめない。
+- JavaScript が無効だと、遅れて届いた部分は表示されない。必要なページだけ `documentRendering` を `'complete'` にする。
 - Zod の `issues` は動作上は渡せるが型が合わない。`invalid()` を通す。
 - テストに `waypoint()` プラグインを読み込ませない。`*.server.ts` の import が拒否される。
+- `@modelcontextprotocol/hono` は Hono 4 向け（2.0.2 時点）。SDK の `createMcpHandler` を直接使う。
 
 ## 未対応
 
-- 認証と認可。`/api/*` は誰でも更新できる。公開前に必須
-- 永続化。いまはメモリのみ
+- 本物の認証。いまは `DEMO_LOGIN=true` のときだけ動く、パスワードなしのログイン（`features/auth/session.server.ts`）
+- MCP の OAuth。いまは画面で発行する固定トークン
+- 永続化。`db/db.server.ts` はメモリのみで、同時更新の競合も扱わない
 - デプロイ先の設定

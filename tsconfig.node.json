@@ -4,7 +4,24 @@
     "jsxImportSource": "@reduxjs/waypoint",
     "exactOptionalPropertyTypes": true,
     "noUncheckedIndexedAccess": true,
-    "outDir": "./node_modules/.cache/node-types"
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    },
+    "outDir": "./node_modules/.cache/node-types",
+    "allowImportingTsExtensions": true
   },
-  "include": ["vite.config.ts", "vitest.config.ts", "routes.ts", "*.server.ts", "server", "shared"]
+  "include": [
+    "vite.config.ts",
+    "vitest.config.ts",
+    "src/**/*.server.ts",
+    "src/**/*.test.ts",
+    "src/**/model.ts",
+    "src/**/schema.ts",
+    "src/**/form.ts",
+    "src/**/context.ts",
+    "src/routes.ts",
+    "src/shared/lib"
+  ]
 }

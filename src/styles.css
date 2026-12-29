@@ -1,0 +1,39 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', 'Noto Sans CJK JP', system-ui, sans-serif;
+  --font-mincho: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', 'Noto Serif CJK JP', serif;
+
+  --color-paper: #fcfdfe;
+  --color-wash: #eef3f8;
+  --color-rule: #c9d6e3;
+  --color-ink: #1d2b4f;
+  --color-muted: #55627a;
+  --color-gain: #2f6f5e;
+  --color-stamp: #b3262e;
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ink;
+  }
+
+  /* 帳簿の表。罫線だけで区切り、数字の桁を揃える。 */
+  .ledger {
+    @apply w-full border-collapse text-sm;
+
+    th {
+      @apply border-b-2 border-ink px-3 py-2 text-left font-semibold whitespace-nowrap;
+    }
+    td {
+      @apply border-b border-rule px-3 py-3 align-middle;
+    }
+    .num {
+      @apply text-right whitespace-nowrap tabular-nums;
+    }
+  }
+}
