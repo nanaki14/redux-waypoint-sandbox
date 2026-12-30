@@ -38,6 +38,15 @@
                 "regex": "^(@|(\\.\\./)+)/?(db)(/|$)",
                 "message": "DB を読み書きするのは features の *.server.ts だけです"
               }
+            ],
+            "paths": [
+              {
+                "name": "@reduxjs/waypoint",
+                "importNames": [
+                  "Link"
+                ],
+                "message": "リンクは shared/ui/AppLink を使ってください。固定の URL の間違いも型で検出できます"
+              }
             ]
           }
         ]
@@ -59,6 +68,15 @@
               {
                 "regex": "^(@|(\\.\\./)+)/?(db)(/|$)",
                 "message": "DB を読み書きするのは features の *.server.ts だけです"
+              }
+            ],
+            "paths": [
+              {
+                "name": "@reduxjs/waypoint",
+                "importNames": [
+                  "Link"
+                ],
+                "message": "リンクは shared/ui/AppLink を使ってください。固定の URL の間違いも型で検出できます"
               }
             ]
           }
@@ -85,6 +103,15 @@
               {
                 "regex": "\\.server$",
                 "message": "ui と model はブラウザでも動くため、*.server.ts を import できません"
+              }
+            ],
+            "paths": [
+              {
+                "name": "@reduxjs/waypoint",
+                "importNames": [
+                  "Link"
+                ],
+                "message": "リンクは shared/ui/AppLink を使ってください。固定の URL の間違いも型で検出できます"
               }
             ]
           }
@@ -192,6 +219,33 @@
     {
       "files": [
         "src/shared/**"
+      ],
+      "rules": {
+        "typescript/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(@|(\\.\\./)+)/?(features|pages|server|db)(/|$)",
+                "message": "上の層は import できません。依存の向きは CLAUDE.md を参照"
+              }
+            ],
+            "paths": [
+              {
+                "name": "@reduxjs/waypoint",
+                "importNames": [
+                  "Link"
+                ],
+                "message": "リンクは shared/ui/AppLink を使ってください。固定の URL の間違いも型で検出できます"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/shared/ui/AppLink.tsx"
       ],
       "rules": {
         "typescript/no-restricted-imports": [

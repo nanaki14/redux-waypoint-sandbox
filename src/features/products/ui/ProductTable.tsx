@@ -1,9 +1,9 @@
 import type { Rates } from '@/features/rates/model'
 
-import { Link } from '@reduxjs/waypoint'
 import { Suspense, use, useState } from 'react'
 
 import { formatForeign, formatYen } from '@/shared/lib/format'
+import { AppLink } from '@/shared/ui/AppLink'
 
 import { type Product, type ProductStatus, statusLabels } from '../model'
 import ProductHistory from '../widgets/ProductHistory'
@@ -42,9 +42,9 @@ export function ProductTable({ products, rates, onChangeStatus }: Props) {
             <tbody key={product.id} data-product={product.id}>
               <tr>
                 <td>
-                  <Link to="/products/:id" params={{ id: product.id }} className="font-semibold underline-offset-4 hover:underline">
+                  <AppLink to="/products/:id" params={{ id: product.id }} className="font-semibold underline-offset-4 hover:underline">
                     {product.name}
-                  </Link>
+                  </AppLink>
                   <span className="block text-xs text-muted">{product.id}</span>
                 </td>
                 <td>

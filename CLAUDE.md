@@ -15,6 +15,7 @@ Redux Waypoint 0.11 で「管理画面 + MCP + 認証 + 外部データ」の構
 ```
 src/
   routes.ts              URL の一覧
+  register.d.ts          URL の型の登録
   middleware.server.ts   入り口の振り分けと、実行者の確認
   store.ts               RTK Query の登録
   pages/                 URL ごとの画面。loader / action と、部品の組み立て
@@ -49,6 +50,14 @@ src/
 | 自分の画面から使う JSON API | `server/api.server.ts`。ログインのセッションで動く |
 | AI 向けの操作 | `server/mcp.server.ts`。Bearer トークンで動く。API を1対1で写さず、目的の単位でツールにする |
 | ダウンロードなど、ページと権限を共有する GET | `pages/**/*.api.ts`（GET と HEAD のみ） |
+
+## リンク
+
+- 画面へのリンクは `shared/ui/AppLink` を使う。`routes.ts` にない URL は型エラーになる。Waypoint の `Link` の import は lint で禁止している。
+- ID などは文字列に埋め込まず、`to="/products/:id" params={{ id }}` のように渡す。
+- CSV などの `*.api.ts` は画面ではないので、`<a href>` でリンクする。
+- 型で検査できないもの: `redirect` の固定の URL（`redirect('/login')` など）、`<a href>`、loader の `params` の名前、`search` の中身。
+  `search` は受け取る側で Zod などを使って確かめる。
 
 ## 認証と権限
 

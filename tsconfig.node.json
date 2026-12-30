@@ -22,6 +22,7 @@
     "src/**/form.ts",
     "src/**/context.ts",
     "src/routes.ts",
+    "src/register.d.ts",
     "src/shared/lib"
   ]
 }

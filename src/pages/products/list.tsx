@@ -1,4 +1,4 @@
-import { action, Form, Link } from '@reduxjs/waypoint'
+import { action, Form } from '@reduxjs/waypoint'
 import { startTransition, useOptimistic, useState } from 'react'
 import { z } from 'zod'
 
@@ -10,6 +10,7 @@ import { productStatus } from '@/features/products/schema'
 import { ProductTable } from '@/features/products/ui/ProductTable'
 import { getRatesOrNull } from '@/features/rates/rates.server'
 import { invalid, rejected } from '@/shared/lib/validation'
+import { AppLink } from '@/shared/ui/AppLink'
 import { Button, buttonClass } from '@/shared/ui/Button'
 import { inputClass } from '@/shared/ui/Field'
 import { Notice } from '@/shared/ui/Notice'
@@ -82,9 +83,9 @@ export default function ProductList({ data, loaderData, actions }: Route.Props) 
           CSVを書き出す
         </a>
         {canWrite && (
-          <Link to="/products/new" className={buttonClass()}>
+          <AppLink to="/products/new" className={buttonClass()}>
             商品を追加
-          </Link>
+          </AppLink>
         )}
       </PageHeader>
 
@@ -112,9 +113,9 @@ export default function ProductList({ data, loaderData, actions }: Route.Props) 
       {products.length === 0 ? (
         <p className="border-y border-rule py-8 text-sm">
           条件に合う商品はありません。
-          <Link to="/products" className="ml-2 underline">
+          <AppLink to="/products" className="ml-2 underline">
             絞り込みを解除する
-          </Link>
+          </AppLink>
         </p>
       ) : (
         <ProductTable products={products} rates={loaderData.rates} onChangeStatus={canPublish ? changeStatus : undefined} />

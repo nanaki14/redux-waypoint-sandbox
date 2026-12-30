@@ -1,11 +1,10 @@
-import { Link } from '@reduxjs/waypoint'
-
 import { requireViewer } from '@/features/auth/context'
 import { lowMargin, lowStock, statusLabels } from '@/features/products/model'
 import { getProductOverview } from '@/features/products/products.server'
 import MarginWatch from '@/features/products/widgets/MarginWatch'
 import RatePanel from '@/features/rates/widgets/RatePanel'
 import { formatPercent } from '@/shared/lib/format'
+import { AppLink } from '@/shared/ui/AppLink'
 import { PageHeader } from '@/shared/ui/PageHeader'
 
 export async function loader({ context }: Route.LoaderArgs) {
@@ -38,9 +37,9 @@ export default function Dashboard({ data }: Route.Props) {
               <ul className="divide-y divide-rule border-y border-rule text-sm">
                 {shortages.map((product) => (
                   <li key={product.id} className="flex justify-between gap-3 py-2">
-                    <Link to="/products/:id" params={{ id: product.id }} className="underline-offset-4 hover:underline">
+                    <AppLink to="/products/:id" params={{ id: product.id }} className="underline-offset-4 hover:underline">
                       {product.name}
-                    </Link>
+                    </AppLink>
                     <span className="font-semibold tabular-nums">{product.stock}点</span>
                   </li>
                 ))}

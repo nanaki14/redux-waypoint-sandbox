@@ -1,6 +1,6 @@
 import type { ProductFormValues } from '@/features/products/form'
 
-import { action, Form, Link, redirect } from '@reduxjs/waypoint'
+import { action, Form, redirect } from '@reduxjs/waypoint'
 
 import { requireViewer } from '@/features/auth/context'
 import { can } from '@/features/auth/model'
@@ -8,6 +8,7 @@ import { parseProductForm } from '@/features/products/form'
 import { createProduct } from '@/features/products/products.server'
 import { ProductFields } from '@/features/products/ui/ProductFields'
 import { invalid, rejected } from '@/shared/lib/validation'
+import { AppLink } from '@/shared/ui/AppLink'
 import { buttonClass } from '@/shared/ui/Button'
 import { FormFailure } from '@/shared/ui/FormFailure'
 import { PageHeader } from '@/shared/ui/PageHeader'
@@ -46,9 +47,9 @@ export default function NewProduct({ actions }: Route.Props) {
             <ProductFields result={result} />
             <div className="mt-8 flex gap-2">
               <SubmitButton>下書きとして追加</SubmitButton>
-              <Link to="/products" className={buttonClass('quiet')}>
+              <AppLink to="/products" className={buttonClass('quiet')}>
                 やめる
-              </Link>
+              </AppLink>
             </div>
           </>
         )}

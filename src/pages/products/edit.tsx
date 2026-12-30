@@ -2,7 +2,7 @@ import type { ProductFormValues } from '@/features/products/form'
 import type { Product } from '@/features/products/model'
 import type { Rates } from '@/features/rates/model'
 
-import { action, Form, Link, response } from '@reduxjs/waypoint'
+import { action, Form, response } from '@reduxjs/waypoint'
 import { Suspense, use } from 'react'
 
 import { requireViewer } from '@/features/auth/context'
@@ -17,6 +17,7 @@ import { getRatesOrNull } from '@/features/rates/rates.server'
 import { AppError } from '@/shared/lib/errors'
 import { formatForeign, formatYen } from '@/shared/lib/format'
 import { invalid, rejected } from '@/shared/lib/validation'
+import { AppLink } from '@/shared/ui/AppLink'
 import { FormFailure } from '@/shared/ui/FormFailure'
 import { Notice } from '@/shared/ui/Notice'
 import { PageHeader } from '@/shared/ui/PageHeader'
@@ -59,9 +60,9 @@ export default function EditProduct({ data, loaderData, actions }: Route.Props) 
     return (
       <>
         <PageHeader title="商品が見つかりません" note="商品番号が違うか、削除された可能性があります。" />
-        <Link to="/products" className="underline">
+        <AppLink to="/products" className="underline">
           商品の一覧へ戻る
-        </Link>
+        </AppLink>
       </>
     )
   }

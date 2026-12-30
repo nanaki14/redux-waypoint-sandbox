@@ -1,7 +1,6 @@
-import { Link } from '@reduxjs/waypoint'
-
 import { requireViewer } from '@/features/auth/context'
 import { formatYen } from '@/shared/lib/format'
+import { AppLink } from '@/shared/ui/AppLink'
 
 import { listLowMarginProducts } from '../products.server'
 import { MarginBar } from '../ui/MarginBar'
@@ -49,9 +48,9 @@ export default function MarginWatch({ data }: Component.Props) {
         {products.map((product) => (
           <tr key={product.id}>
             <td>
-              <Link to="/products/:id" params={{ id: product.id }} className="font-semibold underline-offset-4 hover:underline">
+              <AppLink to="/products/:id" params={{ id: product.id }} className="font-semibold underline-offset-4 hover:underline">
                 {product.name}
-              </Link>
+              </AppLink>
             </td>
             <td className="num">{formatYen(product.price)}</td>
             <td>

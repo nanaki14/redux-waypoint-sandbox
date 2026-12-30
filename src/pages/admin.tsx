@@ -1,8 +1,9 @@
-import { action, Form, Link, redirect, useNavigation } from '@reduxjs/waypoint'
+import { action, Form, redirect, useNavigation } from '@reduxjs/waypoint'
 
 import { requireViewer, viewer } from '@/features/auth/context'
 import { roleLabels } from '@/features/auth/model'
 import { endSession } from '@/features/auth/session.server'
+import { AppLink } from '@/shared/ui/AppLink'
 import { Button } from '@/shared/ui/Button'
 import { Notice } from '@/shared/ui/Notice'
 
@@ -66,14 +67,14 @@ export default function Admin({ data, actions, children }: Route.Props) {
         <p className="font-mincho text-2xl">インク桟橋</p>
         <nav aria-label="メイン" className="-mx-2 flex flex-wrap gap-1 md:flex-col">
           {links.map(({ to, label }) => (
-            <Link
+            <AppLink
               key={to}
               to={to}
               aria-current={isCurrent(to) ? 'page' : undefined}
               className="rounded px-3 py-2 text-sm hover:bg-white/10 focus-visible:outline-white aria-[current=page]:bg-white aria-[current=page]:font-semibold aria-[current=page]:text-ink"
             >
               {label}
-            </Link>
+            </AppLink>
           ))}
         </nav>
         <Form action={actions.logout} className="flex items-center justify-between gap-3 md:mt-auto md:block">
